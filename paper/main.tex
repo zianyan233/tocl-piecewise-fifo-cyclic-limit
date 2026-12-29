@@ -280,7 +280,9 @@ word sequences suffices, and in a nonrigid component the phases can
 be matched exactly. A cycle would therefore give a strict comparison
 from a type to a shift of itself (or an identical sequence to that
 shift). Iterating the shift contradicts strictness. Take a class with
-no incoming arrow.
+no outgoing arrow. Then no type in this class is comparable in the
+forbidden direction to an outside type, so an outside token can pass
+it whenever it is first.
 
 Write $B$ for the complement. Directed swaps $MB\mapsto BM$ collect
 the two subwords as $B\,M$ preserving their internal orders.
