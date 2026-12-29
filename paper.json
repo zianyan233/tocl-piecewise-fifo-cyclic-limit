@@ -20,5 +20,7 @@
       "url": "https://doi.org/10.1145/2071368.2071375"
     }
   ],
-  "scope": "[Ghafari et al., after Theorem 5.13](https://www.cs.utexas.edu/~tocl/a/465ghafari.pdf#page=21). The manuscript gives a construction of the full joint limit language for arbitrary communication cycles, including conditional transfers. Four supporting results are checked in Lean; the algorithm and completeness proof are on paper."
+  "scope": "[Ghafari et al., after Theorem 5.13](https://www.cs.utexas.edu/~tocl/a/465ghafari.pdf#page=21). The manuscript gives a construction of the full joint limit language for arbitrary communication cycles, including conditional transfers. Four supporting results are checked in Lean; the algorithm and completeness proof are on paper.",
+  "doi": "10.5281/zenodo.25741725",
+  "zenodoDoi": "10.5281/zenodo.25741725"
 }
