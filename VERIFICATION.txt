@@ -1,0 +1,14 @@
+$ sh verify.sh
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+'Excursion.overtake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lift.threeRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Routing.projectRun' depends on axioms: [propext, Quot.sound]
+'Routing.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+1 10 100 1000 flex () : 140 states, 1 classes OK
+11 111 11 1 flex () : 288 states, 12 classes OK
+2120 2021 21202120 21 flex () : 1368 states, 2 classes OK
+210 102 021 210210 flex () : 720 states, 6 classes OK
+21 21 210 12 10 flex (0, 1) : 588 states, 1 classes OK
+2101 10 0101 00 21 flex () : 1216 states, 1 classes OK
+221 212 122 221221 flex () : 1488 states, 6 classes OK
+exit=0

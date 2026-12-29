@@ -1,0 +1,635 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\topmargin}{-.55in}
+\setlength{\textheight}{8.8in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sub}{\sqsubseteq}
+\newcommand{\Act}{\mathcal A}
+\newcommand{\ind}[1]{[\,#1\,]}
+\title{Computing piecewise FIFO limit languages\\with cyclic message routes}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a piecewise set of initial queue contents, we construct the full
+joint language reachable under arbitrary repetitions of reads, writes and
+atomic read--write transfers. No acyclicity condition is imposed.
+We reduce the problem to routing named tokens for every size of an
+ordered set of rows. Inside strongly connected components, a comparison
+of return itineraries isolates the cyclic orders that cannot be changed.
+Between components, a Ramsey argument separates simultaneous changes
+from changes spread over many rounds. The latter admit a certificate
+moving one row at a time. The construction is effective but makes no
+useful complexity claim.
+\end{abstract}
+
+\section{The question}
+For a finite alphabet and finitely many unbounded perfect FIFO queues,
+a step in a finite set $\Act$ is one of
+\[
+ i?a,\qquad j!b,\qquad i?a\longrightarrow j!b.
+\]
+A read requires and removes the indicated head; a write appends. The
+third operation is one step, in the indicated order, possibly with $i=j$.
+A piecewise set is a finite union of products, one factor per queue,
+each a concatenation of individual letters and stars $B^*$ of finite
+subalphabets. This is the partially ordered automaton convention,
+not piecewise testability. A presentation by such automata with queue
+separators converts to products by splitting at separators and enumerating
+paths of non-loop transitions.
+
+Ghafari, Gurfinkel, Klarlund and Trefler~\cite{ggkt}, in the unnumbered
+question between Theorem 5.13 and Section 6 (public manuscript, p.~21),
+ask for an effective construction in the general case. Their theorem
+gives piecewiseness; their Section 6 treats acyclic communication.
+See also the earlier work~\cite{kt,fmcad}.
+\begin{theorem}\label{main}
+From $\Act$ and any piecewise initial set $I$, one can compute a
+piecewise expression for
+$\{v:\exists u\in I,\ u\longrightarrow_{\Act}^{*}v\}$.
+\end{theorem}
+In particular this is not just a membership test. A piecewise language
+of action sequences can also be used: distribute the finite unions and
+alternate the theorem with individual steps, which preserve effective
+piecewiseness by left quotient and appending. We do not allow a transfer
+to duplicate a message or to test a second head.
+
+\section{From languages to routing}
+A routing instance has a finite directed graph of sites; each site
+belongs to one queue. A token carries a distinct name and its current
+site. A step takes a head token along one edge, appending it at the
+destination queue. Tokens do not interact except through queue order.
+Deleting any set of names and their entire histories gives another run:
+each retained departure is still from the head. This projection principle
+also works at intermediate cuts.
+
+A \emph{profile} describes the tokens
+\[
+ F\ \dot\cup\ (C\times\{1,\ldots,n\})
+\]
+for every $n\geq 0$, with fixed finite sets of names $F$ and columns $C$.
+Sites depend only on the fixed name or column. Every pairwise queue
+comparison depends only on these names or columns and, for two indexed
+tokens, the comparison of their row indices. Only strict total orders
+on each queue are permitted. Tables are finite; testing through three
+rows suffices for well-formedness by transitivity on triples.
+Restricting to any ordered subset of rows and renumbering preserves
+the profile. We will prove:
+\begin{theorem}\label{routing}
+For profiles $P,Q$ on the same names, it is decidable whether for
+every $n$ there exists a run from $P(n)$ to $Q(n)$.
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{main}]
+Work with one initial product, expanding finite choices. Give each
+mandatory occurrence a distinct tag carried through transfers and lost
+only when consumed. All letters contributed by stars and all spontaneous
+writes are untagged. For each possible ordered arrangement of surviving
+tags, including sites, consider the tuple of gaps of untagged letters.
+The reachable tuples are downward closed under componentwise subsequence:
+erase the histories of the unwanted untagged occurrences, including
+their births. Conversely, any untagged occurrence can be repeated
+adjacently any number of times, by replacing it by a train throughout
+its history and executing each of its actions repeatedly. This works
+even on a self-transfer: all copies at the old head depart before the
+new copies need to be read.
+
+For clarity, these facts imply the existence of a finite presentation
+by products of concatenated stars in the gaps. Indeed, by Higman's
+lemma~\cite{higman} and finite products, the complement has finitely
+many minimal tuples. Avoiding their upper cones is a Boolean combination
+of coordinatewise regular tests, hence a finite union of regular boxes.
+In each box follow an accepting path in each coordinate automaton,
+specifying its sequence of strongly connected components (SCCs), crossing
+edges and endpoints. Within each component replace the internal path by
+the star of all its internal labels: any desired finite sequence embeds
+in a path between the prescribed endpoints, by strong connectivity.
+Replace each crossing letter by its own star using deletion and repetition.
+All resulting tuples are reachable, and the finitely many choices cover
+every original tuple. This existence argument need not find the forbidden
+basis.
+
+Enumerate finite unions of these tagged products. Containment of the
+initial set and closure under each step are effective regular tests
+(on boxes, split a read by the finitely many possible tags).
+They certify the upper inclusion. For the reverse inclusion test each
+product separately. In every gap replace each $B^*$ by $w_B^n$ where
+$w_B$ lists its letters once, using the same $n$ everywhere.
+By deletion, reachability of these tests for all $n$ is necessary
+and sufficient. Each letter position of each list is a column;
+surviving tags are fixed. Use sites $(i,a)$ for real messages, retaining
+tag information if needed, and edges for transfers.
+
+Use one extra source queue with no incoming edges for spontaneous
+writes: its tokens wait in birth order and enter by edges for allowed
+writes. Use one sink with no outgoing edges for mandatory tokens
+consumed by allowed reads, in death order. Include these tokens among
+the fixed names. Untagged tokens that die can be omitted altogether by
+projection. The test now has a prescribed final profile except for
+the finitely many choices at the sink. At the start we may guess a
+profile, specifying also the initial star of origin of each real
+untagged column. Validity is finite: check sites, allowed letters,
+the order of factors and tags, and the initial source and empty sink.
+The source ends empty. A successful routing witness gives genuine
+executions on forgetting the auxiliary queues.
+
+Conversely, from witnesses of arbitrarily large sizes, color each row
+by its starting data, including comparisons within it and to fixed
+tokens, and each ordered pair of rows by the remaining initial
+comparisons. Pass to fixed finite data and arbitrarily large homogeneous
+subsets by finite Ramsey~\cite{ramsey}. Projection preserves the initial
+product, the final test and all compulsory histories. There are only
+finitely many resulting tables, so one works for unbounded sizes,
+hence all sizes by projection. Thus Theorem~\ref{routing} decides the
+reverse inclusion by a finite disjunction. Enumeration terminates at an
+exact description. Forget tags and take the union over initial products.
+\end{proof}
+\section{Motion within components}\label{steady}
+First restrict each token to its own cyclic SCC (one containing a
+nonempty cycle), using only internal edges. Order the queues once and
+for all. The \emph{hub} of a component is its largest queue $h$.
+A parked token is at its hub. On the sites of the component at $h$
+form the return graph: an edge is a nonempty first-return walk, labelled
+by its word of interior queues, excluding both ends. There can be
+infinitely many labels but the underlying finite graph is strongly
+connected. Its period $d$ is the gcd of cycle lengths in return edges.
+Sites have phases modulo $d$ advancing by one per return. Between two
+sites every sufficiently large length of the prescribed residue is
+possible. Indeed, closed lengths at one site have the same gcd (insert
+a cycle between connecting paths and subtract); finitely many already
+give this gcd. Their sums contain all large multiples, by taking residues
+modulo one of the lengths after dividing by the gcd, and one may append
+a fixed connecting path.
+
+For phase $a$ write $W_a$ for the nonempty set of possible interior
+words starting in that phase. These are effectively regular by the
+first-return condition. Call a component rigid if all $W_a$ are
+singletons. Group rigid components at the same hub by the infinite
+periodic sequence of their singleton words up to shift. In each group
+choose a common origin and write $r$ for the least period in returns;
+$r$ divides each $d$. Shift local phase numbering so that residue zero
+modulo $r$ starts the chosen sequence. We call this residue the
+\emph{mark}. The mark need not identify a unique site.
+
+\subsection{The necessary circular test}
+In a rigid group, starting at a mark, the queue itinerary repeats after
+$\ell$ steps, where $\ell$ is the total length of the $r$ excursions,
+counting a return edge labelled $p$ as $1+|p|$ steps. For each site
+record the distance $k$ to the next mark (zero at a mark) and the
+phase there, divided by $r$ modulo $d/r$, called its decoration.
+These are well-defined. For an interior site fix a path to it from
+the last hub visit. Every continuation up to the next hub must give
+the same remaining word by rigidity, and the same arrival phase by
+the return graph. This determines the rest up to the mark, independently
+of the prefix since the continuation can be fixed as well.
+Thus $0\leq k<\ell$; all tokens at a given distance in this group
+are on the same queue, by reading the common itinerary backwards from
+its next mark.
+
+List the group by increasing $k$, breaking ties by FIFO order.
+A step at $k>0$ changes the distance to $k-1$ without changing
+decoration. It takes the first of its distance and puts it last among
+those at $k-1$, preserving the list. At $k=0$ it rotates the first
+element to the end, increasing its decoration by one modulo its own
+$d/r$. This also covers $\ell=1$. Other groups have no effect.
+Hence the two endpoint lists must agree up to such decorated rotations.
+
+Equivalently, for the initial and terminal orders $S,T$ there must be
+nonnegative integers $L_x$ for the names of this group with
+\begin{align}
+ \delta_T(x)&=\delta_S(x)+L_x\pmod {d_x/r},\label{dec}\\
+ L_x+\ind{x<_T y}&=L_y+\ind{x<_S y}\qquad\text{for all }x,y.\label{pair}
+\end{align}
+Indeed one rotation counts one crossing by the rotated token. Conversely
+along $S$ the counts are nonincreasing and differ by at most one.
+Rotate by the minimum number of full turns and then move the extra
+prefix. Equation~\eqref{pair} specifies exactly the resulting order.
+For a nonempty list this is finite to check by enumerating the prefix
+and the full turns modulo the lcm of the decoration moduli.
+
+\subsection{Exchanges at a common hub}
+Temporarily assume all tokens have hub $h$ and are parked there.
+One may rotate the queue by one, advancing the moved phase, by running
+that token alone up to its next return. At the level of phases this
+operation has finite order. Actual sites within phases can always be
+reset as desired: use sufficiently many full turns, a common multiple
+of all periods, with independently chosen return walks. This permits
+phase-level constructions below without a hidden choice of departure
+site.
+
+\begin{lemma}\label{race}
+Two consecutive departures with interior words $p,q$ can return in
+reverse order in isolation if and only if $p\not\sub q$, where
+$\sub$ is subsequence.
+\end{lemma}
+\begin{proof}
+If an embedding exists, at each matched pair the first token arrives
+earlier, hence leaves earlier by FIFO. This follows inductively from
+the departure order and implies that the first returns first; the
+empty first word returns immediately. Otherwise send both out in order.
+Keep the first waiting. When the second needs to leave the very queue
+where the first waits ahead of it, move the first once and then the
+second once. Even if the first reenters that queue it is now behind.
+This greedily matches successive letters of $p$ against $q$ and cannot
+exhaust $p$. Thus the second returns first, including when $q$ is empty.
+\end{proof}
+
+Let a type $u$ specify the component and current hub phase, and $u+t$
+advance that phase. Put
+\[
+ u\preceq v\quad\Longleftrightarrow\quad
+ \forall t\geq0\ \forall p\in W_{u+t}\ \forall q\in W_{v+t},
+ \quad p\sub q .
+\]
+This relation is transitive by nonemptiness; it need not be reflexive.
+Mutual comparison means identical aligned rigid sequences. Simultaneous
+phase shifts preserve it, by periodicity. If $u\not\preceq v$, adjacent
+tokens of types $u,v$ may be exchanged in that direction \emph{with
+their original phases}. Advance by full turns to a witnessing shift,
+bring the adjacent pair to the front by ordinary rotations of the
+prefix, and use Lemma~\ref{race}. Rotate the remaining suffix to
+complete a turn, so that the word is now the advanced prefix, exchanged
+pair and advanced suffix in their original slots, all advanced equally.
+More explicitly, from $AxyB$ one obtains $xyBA'$, then $BA'y'x'$,
+then $A'y'x'B'$, with primes indicating one advance. Complete the
+common shift to a multiple of all periods. This is a directed
+exchange, not an assumption of reversible passing.
+
+\begin{lemma}\label{park}
+For parked configurations at one hub, the circular tests for all
+rigid groups suffice. There is no additional restriction on nonrigid
+tokens.
+\end{lemma}
+\begin{proof}
+Use classes consisting of one rigid group or one nonrigid component.
+There is a class $M$ such that every outside token can pass every
+$M$ token when the latter is first, at all phases. To see this,
+draw an arrow from one class to a different class if some types
+$u,v$ respectively satisfy $u\preceq v$. These are strict comparisons.
+Along a chain we can align the intermediate types by a common shift
+of the next comparison: in a rigid class equality of the shifted
+word sequences suffices, and in a nonrigid component the phases can
+be matched exactly. A cycle would therefore give a strict comparison
+from a type to a shift of itself (or an identical sequence to that
+shift). Iterating the shift contradicts strictness. Take a class with
+no incoming arrow.
+
+Write $B$ for the complement. Directed swaps $MB\mapsto BM$ collect
+the two subwords as $B\,M$ preserving their internal orders.
+Here and below a block letter can denote its entire subword.
+The two blocks can be manipulated independently. To rotate $B$, rotate
+its first token and pass it left across $M$ to restore the block form.
+This has an inverse on phases by finite order. To rotate $M$, globally
+rotate by $|B|+1$ positions and collect again: $M$ has rotated once
+and $B$ has advanced a full turn, which can be undone independently.
+Internal adjacent exchanges apply directly. For output, one can
+obtain $M\,B$ by moving the whole $B$ block around the front,
+precompensating its phase change. From there the same directed swaps
+give any desired shuffle. Empty blocks require no operations.
+Induction thus reduces the claim to a single class, using only rotations
+and permitted adjacent exchanges on each subword.
+
+In a nonrigid class all adjacent swaps are available: a comparison
+between phases of the same component would iterate to reflexivity,
+forcing rigidity. Any one token can then be advanced by bringing it
+to the front, rotating, and restoring order by swaps.
+In a rigid class different residues modulo $r$ likewise admit both
+swap directions, since comparable shifts of the same periodic sequence
+must coincide. Bring every token to a mark in increasing order of
+returns still needed, preserving FIFO ties. Specifically, among tokens
+not yet marked take the first with the least positive number remaining,
+move it to the front across other residues and rotate it; continue
+with it to its mark. It never crosses an equal residue by swapping:
+those originally tied now need more returns, and marked tokens need
+zero. This leaves the original marked tokens first, then the newly
+marked tokens in the distance order above. The operations are reversible
+on phases. With all marked, one decorated rotation is realized by
+advancing the first token $r$ times, passing it back to the front
+between advances. Thus matching normalized lists up to decorated
+rotation suffices, and normalization of the target can be undone.
+Finally reset actual sites within phases.
+\end{proof}
+\begin{proposition}\label{stable}
+For tokens remaining in cyclic SCCs, the circular tests are necessary
+and sufficient. For profiles with fixed component per name or column,
+they hold for all sizes if they hold at size three.
+\end{proposition}
+\begin{proof}
+Let $h$ be the highest occupied component hub. Park all tokens of
+hub $h$ there, without moving tokens already there. Choose paths to
+$h$ for those tokens and keep serving nonempty lower queues fairly,
+moving lower-hub tokens on any internal edges. A waiting token is
+served after finitely many departures at its queue, so parking
+terminates. Lower-hub tokens cannot enter $h$. Do the analogous
+operation backwards from the target, reversing edges and queue orders
+so a backwards run inverts to a legal forward run. Both intermediate
+configurations still satisfy the required comparison since decorated
+rotations have finite order.
+
+Apply Lemma~\ref{park} on projecting to the highest group of hubs
+(all components with hub $h$). To implement any projected head step,
+move intervening lower-hub blockers until the prescribed head is
+exposed, which takes only finitely many moves even on self-loops.
+The highest tokens end parked. The remaining lower tokens still pass
+their circular tests and can be routed by induction without ever
+reaching $h$. Undo the backwards parking.
+
+Finally, lists obtained by the distance sort are themselves profile
+orders. In a solution of~\eqref{dec}--\eqref{pair} at size three,
+rows two and three of each column have the same count: compare both
+to row one of that column. Retain the counts on fixed names and row
+one, and give all later rows the row-two counts. Every pair can be
+checked on row one and at most two later rows by order-preserving
+compression. This proves the assertion, including smaller sizes by
+restriction.
+\end{proof}
+
+\section{Certificates for varying components}
+We give finite, checkable proofs for universal routing. The significant
+point is completeness: the proof search need not know a Ramsey bound.
+
+Some queues may be designated passive: a source has no incoming edges,
+a sink no outgoing edges. All others are called active (possibly more
+than necessary). Profiles always include the full contents of passive
+queues. A certificate is a finite tree built by the following rules.
+
+\paragraph{Elementary rules.}
+Allow identity, composition through a profile, and a single specified
+step of a fixed name legal at every size. These are finite tests on
+the tables. Allow also Proposition~\ref{stable} on cyclic components,
+leaving passive queues unchanged and using no edges between components.
+Here no active token may lie outside a cyclic component.
+When there are no columns one can simply give a finite execution.
+
+\paragraph{Splitting a queue.}
+Replace one active queue by a source for its old contents and a sink
+for new arrivals. Make two copies of its sites, redirecting all
+departures to start at the source copy and all arrivals to finish
+at the sink copy, also on self-edges. At entry the sink is empty.
+At exit concatenate the remaining source and sink, in that order,
+forgetting the copy distinction. A certificate for such a lifted pair
+proves the original assertion: no old head has a new arrival in front
+of it. Conversely a segment reading no token enqueued there during
+that segment lifts exactly (the restriction concerns occurrences, not
+names). Exit choices can specify the copy per name or column. This
+rule decreases the number of active queues.
+
+\paragraph{Moving a cut through the rows.}
+For $a,b\geq0$ specify a table $H(a,b)$ on two cohorts: the first
+$a$ rows and the remaining $b$ rows, with fixed names as usual.
+Within each cohort use profile comparisons and between cohorts use
+constant comparisons per column pair. Sites can depend on cohort.
+The endpoints of the rule are $H(0,n)$ and $H(n,0)$. Its premise is
+a certificate for
+\begin{equation}\label{sweep}
+ H(m,m+1)\ \longrightarrow^*\ H(m+1,m)\qquad(m\geq0).
+\end{equation}
+Treat the moving row as fixed names, the two collections of $m$
+other rows as separate sets of columns on a common index set.
+The moving row is first of the second cohort before and last of
+the first after. All these are ordinary profiles. Projection of
+the two collections \emph{independently} from $m=\max(a,b)$
+gives $H(a,b+1)\longrightarrow^* H(a+1,b)$: no cross comparison uses
+the shared index. Concatenation proves the rule. Allow also the
+reverse index order by renaming the rows in both endpoints.
+Well-formedness, restriction and endpoint checks for all rules use
+only finite tables, since any violation has at most three token
+witnesses. In particular the rules allow no conjectural limit step.
+
+\subsection{Completeness}
+We will repeatedly use the following convention. A family of runs of
+unbounded sizes can be thinned to arbitrarily large sizes with
+homogeneous finite data on ordered tuples of bounded arity. Apply the
+finite Ramsey theorem successively for each arity, then choose one
+fixed set of tables occurring at unbounded sizes. Keep the fixed tokens
+and project away discarded rows. At finitely many selected cuts, sites
+and orders then give profiles, by coloring single rows and pairs.
+The cuts need not be definable in the projected run: we use their
+images, which can coincide. All arguments below use existence of
+finite certificates, not an oracle selecting an infinite family.
+
+\begin{lemma}\label{complete}
+If there are runs between two profiles at unbounded sizes, there is
+a certificate.
+\end{lemma}
+\begin{proof}
+Induct on the number of active queues, simultaneously for arbitrary
+numbers of columns, fixed names and sites. The following observations
+apply at each induction stage.
+
+\emph{Short segments.} If in each run of an unbounded family some
+active queue never serves a new arrival in the segment, fix that queue
+on a subfamily. Thin for the old/new classification at exit. The
+splitting rule and the induction hypothesis give a certificate.
+A designated single step also poses no problem: if its token is
+indexed, discard its row, leaving identity; otherwise fix the step.
+For a bounded concatenation of segments we can first thin simultaneously
+at their boundaries, including any required finite colors, then
+compose. In particular a single step by a fixed name that occurs in
+these projections is universally legal: existence of a blocker would
+already be visible on a fixed name or a single row.
+
+\emph{Only fixed names change SCC.} Split at each such step and
+isolate it. Their number is bounded by the number of fixed names
+times the number of sites, because the condensation graph is acyclic.
+In any remaining segment passive tokens are stationary. If there is
+a token on an active queue in a singleton SCC without a loop, it is
+stationary and no new arrival there can be served. Use the short
+segment argument. Otherwise Proposition~\ref{stable} applies, since
+projection gives the three-row test. Thus this entire case is
+certifiable, with no restriction on the number of steps. It includes
+the case of no changes at all.
+
+\emph{Rounds.} In each remaining run take successively the shortest
+nonempty segment in which every active queue has served at least
+one occurrence enqueued during the segment. Include a final nonempty
+unfinished segment if necessary. With no active queues make each step
+a round. A complete round with active queues, minus the last step,
+is short in the preceding sense, as is an unfinished round. Thus a
+bounded number of rounds is certifiable, even with arbitrarily many
+component changes. This is the only recursive use of fewer queues
+besides stationary blockers. When there are no active queues no
+splitting is needed.
+
+For a fixed name and for each token of each row, log the round number
+of each SCC change in order, retaining repetitions. Each log is of
+bounded length. Thin to fixed lengths per column, including zero.
+The slots of these logs give finitely many constant entries for fixed
+names and finitely many functions $f(i)$ of the row for indexed
+names. The numbers themselves may depend on the run. Make all
+comparisons homogeneous within a row, between two rows in either
+order, and with the fixed entries. Each function is now constant,
+strictly increasing or strictly decreasing. Call the constant values
+and fixed entries common rounds.
+
+We give details of the order decomposition of the other slots.
+A variable function lies wholly to one side of each common round.
+For two variable functions $f,g$, comparisons $f(i)$ versus $g(j)$
+and $f(j)$ versus $g(i)$ for $i<j$ are strict (use three rows).
+If the signs agree, the two ranges are disjoint and ordered:
+the diagonal has the same sign, by comparison at an interior index
+using monotonicity and homogeneity. If the signs differ, both
+functions have the same direction and all entries of one row precede
+all entries of the next in that direction. For example
+$f(i)<g(j)$ and $g(i)<f(j)$ force increase by inserting an intermediate
+index. This second relation, including a function with itself, is
+an equivalence: insert an intermediate row for transitivity and
+use homogeneity to return to arbitrary pairs. Ranges from different
+classes are wholly ordered, consistently across representatives
+since within a class they interlace. Thus the log consists of common
+rounds and finitely many ordered classes. Within a class there are
+successive disjoint intervals of rounds, one per row, from its first
+to its last entry, in increasing or decreasing row order. No entry
+of another class or common round lies inside that span.
+This description concerns the retained tokens; discarded rows are
+irrelevant.
+
+\emph{Cutting a variable class.} For each such class use its own
+increasing time order of rows. Mark a cut $D_i$ just before the
+first round of the interval of row $i$ in this class. Simultaneously
+for all classes homogenize the configurations at these cuts:
+the position of a fixed token uses the cut index, that of a row
+token uses at most two indices, and a comparison uses at most three
+(the cut and two token rows). Color all order patterns of these
+indices, including equalities. Also homogenize ordinary cuts before
+and after common rounds and, as necessary, before their last steps.
+These are finitely many colors independent of run size.
+
+Keep alternating rows, using extra discarded rows at both ends.
+For each class take the cuts at discarded rows immediately before,
+between and after the kept rows in its time order. After projection
+onto the kept rows these cuts give exactly one table $H(a,b)$ as
+above: every retained row is strictly on one side of the cut index;
+between opposite sides the order pattern of the three indices is
+fixed. In the interval between consecutive such cuts only the
+intervening retained row can change SCC. The moving row may undergo
+many steps, and there is no assumption that the other rows wait.
+
+For arbitrarily many kept rows take a middle transition, restricting
+to equally many rows on both sides and keeping the intervening row.
+This gives unbounded witnesses for~\eqref{sweep} in which only the
+new fixed names can change SCC. By the fixed-name case already proved,
+the premise has a certificate. Thus the whole class is certified by
+the moving-cut rule, reversing indexing when necessary. This argument
+does not appeal to the induction hypothesis at the same queue count
+with more columns.
+
+The remaining pieces are the common rounds (use their original short
+prefixes and last steps) and gaps without retained component changes.
+The outer discarded rows ensure that no change of a retained row
+within a variable class was put in a gap. Projection can destroy
+round boundaries but cannot make an old-only prefix serve a new
+arrival. All boundaries have compatible homogeneous tables on the
+same rows. The finite composition proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{routing}]
+Enumerate finite certificate trees and, in alternating finite stages,
+test individual sizes for failure. Each fixed size has a finite
+configuration graph because the names are conserved. Soundness of
+the rules excludes conflicting answers; Lemma~\ref{complete} guarantees
+termination on the positive side. This finishes the algorithm.
+\end{proof}
+\section{A cycle with an output queue}
+Consider the initial product $(a^*b^*,\epsilon,\epsilon)$. For each
+$c\in\{a,b\}$ allow exactly
+\[
+  1?c\to 2!c,\qquad 2?c\to 1!c,\qquad 1?c\to 3!c.
+\]
+The exact answer, writing the three words as $u,v,w$, is
+\[
+   uv\in a^*b^*a^*\ \cup\ b^*a^*b^*,\qquad
+   w\in\{a,b\}^* .
+\]
+The first two transfers rotate the concatenation or leave it alone;
+the third removes its first letter. Hence there is at most one
+circular run of each letter. Conversely start with the combined
+multiplicities of $u,v,w$. With queue 2 empty, a pair of transfers
+out and back rotates the word on queue 1. Expose and export the
+letters of $w$ in their required order. The remaining circle is
+determined up to rotation by its counts, so rotate to $vu$ and send
+the first $|v|$ letters to queue 2.
+
+The independent output can be witnessed by a moving cut. To produce the test $(ab)^n$ and
+empty the first two queues from $a^nb^n$, let $H(i,j)$ have $i$
+already exported pairs and $j$ pairs left in two sorted blocks,
+queue 2 empty. Within each block use increasing row order. Export
+the first $a$, rotate the remaining $j-1$ copies of $a$ past the
+$b$ block, export its first $b$, and rotate the remaining $j-1$
+copies of $b$ back past the $a$ block. This realizes the central
+transition with the pivot names, and illustrates why the cut must
+move even when the same letters recur. Here queue 3 is passive.
+No bound on the number of such iterations is needed.
+
+\section{Checks and scope}
+One pitfall is to treat every pair of different return words as
+freely exchangeable. With interiors $p=b$ and $q=bb$, the departure
+with $q$ cannot beat the one with $p$ if it leaves second; the
+opposite order permits passing. The directed block argument in
+Lemma~\ref{park} is essential. Another pitfall is to omit phase:
+even on one queue two sites alternating deterministically have only
+empty interior words, $r=1$ and $d=2$. With two named tokens, returning
+to the initial name order requires the two site parities to change
+together. Finally, a noncyclic singleton SCC is not a freely movable
+token: the split in Lemma~\ref{complete} handles the resulting obstruction.
+
+The accompanying \texttt{Key.lean} (Lean 4.37.0, \texttt{Std}) proves
+four results. \texttt{Excursion.overtake} uses remaining interior words
+and a priority bit when heads coincide. Once both have left the hub,
+the bit favors the first token initially and favors the stationary
+token after a step. Delaying the second departure cannot help it,
+by the embedding argument. \texttt{Lift.threeRows} proves the
+three-row lifting of the pair equations with an arbitrary unary
+constraint on each count, including~\eqref{dec}. Fixed names have
+only index zero, and repeated columns are indexed from zero.
+\texttt{Routing.projectRun} proves erasure and renaming of named
+histories for lists of messages with head-to-tail moves, including
+self-transfers. \texttt{Routing.sweep} proves the moving-cut rule:
+given coherence under contiguous windows and the middle premise,
+restrict to the last $a$ rows before and first $b$ after the pivot
+and compose. Window coherence follows immediately from the two-cohort
+table convention; it is an explicit hypothesis in Lean.
+
+Run \texttt{sh verify.sh} for the four axiom reports and the finite
+regression. Build the PDF separately with
+\par\noindent\verb|tectonic --untrusted --only-cached paper/main.tex|
+\par In \texttt{check.py}, seven systems
+probe repeated queues, unequal phase periods, asymmetric passing,
+nonrigid choices and overlapping hubs. For each predicted class the
+script computes forward and backward reachability of a representative
+using only actual FIFO moves and checks equality to the class. This
+is a check on examples only. The correspondence
+with queue runs, the other structural arguments, Ramsey extraction,
+and the construction of the language are paper proofs, not a
+formalization of Theorem~\ref{main}. No priority or efficiency
+claim is intended.
+
+\begin{thebibliography}{9}
+\bibitem{ggkt}
+N. Ghafari, A. Gurfinkel, N. Klarlund and R. Trefler.
+\href{https://doi.org/10.1145/2071368.2071375}{Reachability problems in piecewise FIFO systems}.
+\emph{ACM Trans. Comput. Logic} 13(1), 7:1--7:33, 2012.
+\href{https://www.cs.utexas.edu/~tocl/a/465ghafari.pdf\#page=21}{Public manuscript, p.~21}.
+\bibitem{fmcad}
+N. Ghafari, A. Gurfinkel, N. Klarlund and R. Trefler.
+Algorithmic analysis of piecewise FIFO systems. \emph{FMCAD}, 2007.
+\bibitem{kt}
+N. Klarlund and R. Trefler.
+\href{https://cs.uwaterloo.ca/~trefler/avocs.pdf}{Regularity results for FIFO channels}.
+Author manuscript, Proposition 3.5 and following discussion.
+\bibitem{higman}
+G. Higman. Ordering by divisibility in abstract algebras.
+\emph{Proc. London Math. Soc.} (3) 2, 326--336, 1952.
+\bibitem{ramsey}
+F. P. Ramsey. On a problem of formal logic.
+\emph{Proc. London Math. Soc.} (2) 30, 264--286, 1930.
+\end{thebibliography}
+\end{document}
